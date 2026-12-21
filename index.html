@@ -465,7 +465,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebas
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { auth, db } from "./firebase.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot
+  getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, runTransaction
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -771,6 +771,31 @@ function gainExp(amount) {
   if (auth?.currentUser) saveInventory(auth.currentUser.uid);
 }
 
+async function rewardFishCoin() {
+  const user = auth.currentUser;
+
+  if (!user) return;
+
+  const userRef = doc(db, "users", user.uid);
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(userRef);
+
+      if (!snap.exists()) return;
+
+      const currentCoins = snap.data().coins ?? 0;
+
+      tx.update(userRef, {
+        coins: currentCoins + 1
+      });
+    });
+
+  } catch (error) {
+    console.error("Failed to reward fishing coin:", error);
+  }
+}
+
 // ------------------ GAME LOOP ------------------
 function update() {
   if (!accountLoaded) return;
@@ -794,6 +819,7 @@ function update() {
       player.fishingTimer = 0;
       addItem("fish", "Fish");
       gainExp(100);
+	  rewardFishCoin();
     }
     return;
   }
