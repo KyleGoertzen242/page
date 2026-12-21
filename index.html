@@ -322,10 +322,14 @@ import {
   signInWithPopup,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
 import {
   doc,
-  getDoc
+  getDoc,
+  query,
+  collection,
+  where,
+  getDocs,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const provider = new GoogleAuthProvider();
@@ -474,8 +478,6 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
 
 const canvas = document.getElementById("game");
 const BASE_WIDTH = 800;
