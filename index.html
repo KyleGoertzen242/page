@@ -464,13 +464,17 @@ document.getElementById("sendCoins").onclick = async () => {
 <button id="logout">Logout</button>
 
 <script type="module">
-	import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-    const auth = getAuth();
-	document.getElementById("logout").onclick = () => {
-		signOut(auth).then(() => {
-			window.location.href = "/";
-		});
-	};
+	import { auth } from "./firebase.js";
+    import { signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    document.getElementById("logout").onclick = async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "https://kylegoertzen242.github.io/page/";
+      } catch (err) {
+      alert("Logout failed: " + err.message);
+      }
+    };
 </script>
 
 <br>
