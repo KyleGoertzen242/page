@@ -9,7 +9,7 @@ import { getFirestore } from
 "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_EXISTING_API_KEY",
+  apiKey: "AIzaSyBrZTwbNcyZRIUaPXa1tuksDw3mwTI7E_o",
   authDomain: "friendcodeforum-fe84c.firebaseapp.com",
   projectId: "friendcodeforum-fe84c",
   storageBucket: "friendcodeforum-fe84c.firebasestorage.app",
