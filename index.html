@@ -314,73 +314,48 @@ footer a:hover {
 <button id="sendCoins">Send Coins</button>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+	
+import { auth, db } from "./firebase.js";
 
 import {
-  getAuth,
   GoogleAuthProvider,
   signInWithPopup,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  getFirestore,
   doc,
-  getDoc,
-  getDocs,
-  collection,
-  query,
-  where,
-  runTransaction
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// 🔥 Firebase config
-const firebaseConfig = {
-  apiKey: "AIzaSyBrZTwbNcyZRIUaPXa1tuksDw3mwTI7E_o",
-  authDomain: "friendcodeforum-fe84c.firebaseapp.com",
-  projectId: "friendcodeforum-fe84c",
-  storageBucket: "friendcodeforum-fe84c.firebasestorage.app",
-  messagingSenderId: "134978263228",
-  appId: "1:134978263228:web:5e25b25af65f088288d8b9"
-};
-
-// 🔥 Init
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
-// ✅ FIXED variable name
 let currentUser = null;
 
-// ✅ FIXED auth listener
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   currentUser = user;
+
+  const message = document.getElementById("message");
+
+  if (user) {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    const coins = snap.exists()
+      ? snap.data().coins ?? 0
+      : 0;
+
+    message.textContent =
+      `Welcome ${user.displayName}! You have ${coins} coins.`;
+  } else {
+    message.textContent = "You are logged out.";
+  }
 });
 
-// 🔑 LOGIN
 document.getElementById("googleLogin").onclick = async () => {
   try {
-    const result = await signInWithPopup(auth, provider);
-    const user = result.user;
-
-    const userDocRef = doc(db, "users", user.uid);
-    const userSnap = await getDoc(userDocRef);
-
-    let coin = 0;
-    if (userSnap.exists()) {
-      coin = userSnap.data()?.coins ?? 0;
-    }
-
-    const messageDiv = document.getElementById("message");
-    if (messageDiv) {
-      messageDiv.style.color = "green";
-      messageDiv.textContent =
-        `Welcome, ${user.displayName}! You have ${coin} coins.`;
-    }
-
-  } catch (err) {
-    alert("Error: " + err.message);
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    console.error(error);
+    alert(error.code + ": " + error.message);
   }
 };
 
@@ -484,6 +459,7 @@ document.getElementById("sendCoins").onclick = async () => {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { auth, db } from "./firebase.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
